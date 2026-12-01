@@ -1,0 +1,6 @@
+{
+  "name": "허리UP! - AI 자세 분석 및 맞춤형 운동 추천",
+  "description": "20~30대를 위한 AI 정면·측면 자세 분석, 체력 평가 및 맞춤형 운동 추천 모바일 웹앱",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

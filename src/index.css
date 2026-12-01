@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --heori-bg: #F4FBF6;
+    --heori-surface: #FFFFFF;
+    --heori-border: #E0EFE4;
+    --heori-primary: #1B7A46;
+    --heori-primary-dark: #136136;
+    --heori-mint: #8FD49E;
+    --heori-mint-soft: #E5F6EA;
+  }
+
+  html, body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.heori-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E1EFE5;
+  box-shadow: 0 8px 22px -8px rgba(31, 122, 76, 0.11);
+  border-radius: 22px;
+}
+
+.heori-cta {
+  background: linear-gradient(180deg, #289A5B 0%, #167241 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -6px rgba(22, 114, 65, 0.42);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease;
+}
+
+.heori-cta:active {
+  transform: scale(0.985);
+}
+
+.heori-cta:hover {
+  filter: brightness(1.03);
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(31, 122, 76, 0.2);
+  border-radius: 9999px;
+}

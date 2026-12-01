@@ -1,0 +1,575 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprint: UserAccount
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'nickname', 'level', 'age', 'gender',
+        'heightCm', 'weightKg', 'skeletalMuscleKg', 'bodyFatPct',
+        'goalType', 'goalLabel', 'weeklyFrequency',
+        'hasCompletedOnboarding', 'onboardingStep',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'nickname', 'level', 'age', 'gender',
+        'heightCm', 'weightKg', 'skeletalMuscleKg', 'bodyFatPct',
+        'goalType', 'goalLabel', 'weeklyFrequency',
+        'hasCompletedOnboarding', 'onboardingStep',
+        'fitnessResult', 'fitnessInput', 'surveyResponse',
+        'weeklyPlan', 'bookmarkedWorkouts', 'notifications', 'notificationSettings',
+        'dispatchedAlertKeys', 'latestRecommendationSnapshot',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40 &&
+      data.level is number && data.level >= 1 && data.level <= 999 &&
+      data.age is number && data.age >= 10 && data.age <= 120 &&
+      data.gender in ['여성', '남성'] &&
+      data.heightCm is number && data.heightCm >= 100 && data.heightCm <= 250 &&
+      data.weightKg is number && data.weightKg >= 20 && data.weightKg <= 300 &&
+      data.skeletalMuscleKg is number && data.skeletalMuscleKg >= 5 && data.skeletalMuscleKg <= 150 &&
+      data.bodyFatPct is number && data.bodyFatPct >= 2 && data.bodyFatPct <= 80 &&
+      data.goalType in ['posture', 'health', 'athletic', 'body', 'stress'] &&
+      data.goalLabel is string && data.goalLabel.size() >= 1 && data.goalLabel.size() <= 100 &&
+      data.weeklyFrequency in ['주 1~2회', '주 3~4회', '주 5회+'] &&
+      data.hasCompletedOnboarding is bool &&
+      data.onboardingStep is string && data.onboardingStep.size() >= 1 && data.onboardingStep.size() <= 40 &&
+      (!('fitnessResult' in data) || data.fitnessResult is map) &&
+      (!('fitnessInput' in data) || data.fitnessInput is map) &&
+      (!('surveyResponse' in data) || data.surveyResponse is map) &&
+      (!('weeklyPlan' in data) || (data.weeklyPlan is list && data.weeklyPlan.size() <= 7)) &&
+      (!('bookmarkedWorkouts' in data) || (data.bookmarkedWorkouts is list && data.bookmarkedWorkouts.size() <= 30 && (data.bookmarkedWorkouts.size() == 0 || data.bookmarkedWorkouts[0] is string))) &&
+      (!('notifications' in data) || (data.notifications is list && data.notifications.size() <= 20)) &&
+      (!('notificationSettings' in data) || data.notificationSettings is map) &&
+      (!('dispatchedAlertKeys' in data) || (data.dispatchedAlertKeys is list && data.dispatchedAlertKeys.size() <= 60 && (data.dispatchedAlertKeys.size() == 0 || data.dispatchedAlertKeys[0] is string))) &&
+      (!('latestRecommendationSnapshot' in data) || data.latestRecommendationSnapshot is map) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PostureRecord
+    function isValidPostureRecord(data, userId, recordId) {
+      return data.keys().hasAll([
+        'id', 'uid', 'dateLabel', 'fullDateLabel', 'timestamp',
+        'overallStatus', 'source', 'items', 'summaryTip', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'uid', 'dateLabel', 'timeLabel', 'fullDateLabel', 'measuredAt', 'timestamp',
+        'overallScore', 'overallStatus', 'source',
+        'criteriaVersion', 'analysisVersion', 'schemaVersion',
+        'photoRefs', 'frontImageRef', 'sideImageRef', 'imageDimensions',
+        'frontImageWidth', 'frontImageHeight', 'sideImageWidth', 'sideImageHeight',
+        'frontLandmarks', 'sideLandmarks', 'anatomicalMarkers', 'aiEstimatedMarkers',
+        'markerSource', 'cvaDeg', 'fsaDeg', 'measurementMethod', 'validationStatus',
+        'markerValidationReport', 'aiConsentAccepted',
+        'frontMetrics', 'sideMetrics', 'items', 'originalItems',
+        'kneeAlignment', 'fitnessSnapshot', 'summaryTip', 'reanalyzedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is string && isValidId(data.id) && data.id == recordId &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 20 &&
+      (!('timeLabel' in data) || (data.timeLabel is string && data.timeLabel.size() <= 20)) &&
+      data.fullDateLabel is string && data.fullDateLabel.size() >= 1 && data.fullDateLabel.size() <= 40 &&
+      (!('measuredAt' in data) || (data.measuredAt is string && data.measuredAt.size() <= 40)) &&
+      data.timestamp is number &&
+      (!('overallScore' in data) || data.overallScore == null || (data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100)) &&
+      data.overallStatus in ['정상', '주의', '위험', '심각', '측정불가'] &&
+      data.source in ['demo', 'mediapipe'] &&
+      (!('criteriaVersion' in data) || (data.criteriaVersion is string && data.criteriaVersion.size() <= 40)) &&
+      (!('analysisVersion' in data) || (data.analysisVersion is string && data.analysisVersion.size() <= 40)) &&
+      (!('schemaVersion' in data) || (data.schemaVersion is string && data.schemaVersion.size() <= 40)) &&
+      (!('photoRefs' in data) || (
+        data.photoRefs is map &&
+        data.photoRefs.keys().hasOnly(['front', 'side']) &&
+        (!('front' in data.photoRefs) || (data.photoRefs.front is string && data.photoRefs.front.size() <= 120000)) &&
+        (!('side' in data.photoRefs) || (data.photoRefs.side is string && data.photoRefs.side.size() <= 120000))
+      )) &&
+      (!('frontImageRef' in data) || (data.frontImageRef is string && data.frontImageRef.size() <= 120000)) &&
+      (!('sideImageRef' in data) || (data.sideImageRef is string && data.sideImageRef.size() <= 120000)) &&
+      (!('imageDimensions' in data) || data.imageDimensions is map) &&
+      (!('frontImageWidth' in data) || (data.frontImageWidth is number && data.frontImageWidth >= 1 && data.frontImageWidth <= 10000)) &&
+      (!('frontImageHeight' in data) || (data.frontImageHeight is number && data.frontImageHeight >= 1 && data.frontImageHeight <= 10000)) &&
+      (!('sideImageWidth' in data) || (data.sideImageWidth is number && data.sideImageWidth >= 1 && data.sideImageWidth <= 10000)) &&
+      (!('sideImageHeight' in data) || (data.sideImageHeight is number && data.sideImageHeight >= 1 && data.sideImageHeight <= 10000)) &&
+      (!('frontLandmarks' in data) || (data.frontLandmarks is list && data.frontLandmarks.size() <= 33)) &&
+      (!('sideLandmarks' in data) || (data.sideLandmarks is list && data.sideLandmarks.size() <= 33)) &&
+      (!('anatomicalMarkers' in data) || data.anatomicalMarkers is map) &&
+      (!('aiEstimatedMarkers' in data) || data.aiEstimatedMarkers is map) &&
+      (!('markerSource' in data) || data.markerSource in ['none', 'ai_estimated', 'user_adjusted', 'user_confirmed']) &&
+      (!('cvaDeg' in data) || data.cvaDeg == null || (data.cvaDeg is number && data.cvaDeg >= 0 && data.cvaDeg <= 180)) &&
+      (!('fsaDeg' in data) || data.fsaDeg == null || (data.fsaDeg is number && data.fsaDeg >= 0 && data.fsaDeg <= 180)) &&
+      (!('measurementMethod' in data) || (data.measurementMethod is string && data.measurementMethod.size() <= 60)) &&
+      (!('validationStatus' in data) || data.validationStatus in ['verified_manual', 'ai_unverified', 'proxy_fallback', 'insufficient_markers', 'ai_rejected', 'not_applicable']) &&
+      (!('markerValidationReport' in data) || data.markerValidationReport is map) &&
+      (!('aiConsentAccepted' in data) || data.aiConsentAccepted is bool) &&
+      (!('frontMetrics' in data) || data.frontMetrics is map) &&
+      (!('sideMetrics' in data) || data.sideMetrics is map) &&
+      data.items is map &&
+      (!('originalItems' in data) || data.originalItems is map) &&
+      (!('kneeAlignment' in data) || data.kneeAlignment is map) &&
+      (!('fitnessSnapshot' in data) || data.fitnessSnapshot is map) &&
+      data.summaryTip is string && data.summaryTip.size() <= 300 &&
+      (!('reanalyzedAt' in data) || (data.reanalyzedAt is string && data.reanalyzedAt.size() <= 40)) &&
+      data.createdAt is timestamp &&
+      (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validation Blueprint: WorkoutLog
+    function isValidWorkoutLog(data, userId, logId) {
+      return data.keys().hasAll([
+        'id', 'uid', 'workoutId', 'workoutTitle', 'dateLabel', 'durationMin', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'uid', 'workoutId', 'workoutTitle', 'dateLabel', 'durationMin', 'createdAt'
+      ]) &&
+      data.id is string && isValidId(data.id) && data.id == logId &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      data.workoutId is string && data.workoutId.size() >= 1 && data.workoutId.size() <= 64 &&
+      data.workoutTitle is string && data.workoutTitle.size() >= 1 && data.workoutTitle.size() <= 80 &&
+      data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 20 &&
+      data.durationMin is number && data.durationMin >= 0 && data.durationMin <= 600 &&
+      data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: WorkoutMission
+    function isValidWorkoutMission(data, userId, missionId) {
+      return data.keys().hasAll([
+        'id', 'uid', 'title', 'startDateStr', 'endDateStr',
+        'status', 'originalTargetCount', 'weekdayConfigs', 'sessions',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'uid', 'title', 'startDateStr', 'endDateStr',
+        'status', 'originalTargetCount', 'weekdayConfigs', 'sessions',
+        'endSummary', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is string && isValidId(data.id) && data.id == missionId &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.startDateStr is string && data.startDateStr.size() >= 8 && data.startDateStr.size() <= 20 &&
+      data.endDateStr is string && data.endDateStr.size() >= 8 && data.endDateStr.size() <= 20 &&
+      data.status in ['active', 'completed', 'canceled'] &&
+      data.originalTargetCount is number && data.originalTargetCount >= 0 && data.originalTargetCount <= 20 &&
+      data.weekdayConfigs is list && data.weekdayConfigs.size() <= 7 &&
+      data.sessions is list && data.sessions.size() <= 20 &&
+      (!('endSummary' in data) || data.endSummary is map) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: WorkoutBehaviorLog
+    function isValidWorkoutBehaviorLog(data, userId, logId) {
+      return data.keys().hasAll(['id', 'uid', 'dateStr', 'outcome', 'createdAt']) &&
+      data.keys().hasOnly([
+        'id', 'uid', 'missionId', 'sessionId', 'isExtraWorkout', 'dateStr',
+        'plannedTimeSlot', 'completedTimeSlot', 'outcome',
+        'plannedWorkoutId', 'actualWorkoutId', 'actualWorkoutTitle',
+        'actualDurationMin', 'rpe', 'relativeIntensity',
+        'satisfaction', 'enjoymentRating',
+        'hasDiscomfort', 'discomfortArea', 'discomfortAreas', 'discomfortSeverity',
+        'reparticipationIntent', 'reparticipationPreference',
+        'missedReason', 'createdAt'
+      ]) &&
+      data.id is string && isValidId(data.id) && data.id == logId &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      (!('missionId' in data) || (data.missionId is string && data.missionId.size() <= 128)) &&
+      (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 64)) &&
+      (!('isExtraWorkout' in data) || data.isExtraWorkout is bool) &&
+      data.dateStr is string && data.dateStr.size() >= 8 && data.dateStr.size() <= 20 &&
+      (!('plannedTimeSlot' in data) || (data.plannedTimeSlot is string && data.plannedTimeSlot.size() <= 10)) &&
+      (!('completedTimeSlot' in data) || (data.completedTimeSlot is string && data.completedTimeSlot.size() <= 10)) &&
+      data.outcome in ['completed', 'missed', 'rest'] &&
+      (!('plannedWorkoutId' in data) || (data.plannedWorkoutId is string && data.plannedWorkoutId.size() <= 64)) &&
+      (!('actualWorkoutId' in data) || (data.actualWorkoutId is string && data.actualWorkoutId.size() <= 64)) &&
+      (!('actualWorkoutTitle' in data) || (data.actualWorkoutTitle is string && data.actualWorkoutTitle.size() <= 80)) &&
+      (!('actualDurationMin' in data) || (data.actualDurationMin is number && data.actualDurationMin >= 0 && data.actualDurationMin <= 600)) &&
+      (!('rpe' in data) || (data.rpe is number && data.rpe >= 0 && data.rpe <= 10)) &&
+      (!('relativeIntensity' in data) || (data.relativeIntensity is string && data.relativeIntensity.size() <= 40 && data.relativeIntensity in ['평소보다 쉬웠어요', '평소와 비슷했어요', '평소보다 힘들었어요', '처음 하는 운동이에요'])) &&
+      (!('satisfaction' in data) || (data.satisfaction is number && data.satisfaction >= 1 && data.satisfaction <= 5)) &&
+      (!('enjoymentRating' in data) || (data.enjoymentRating is string && data.enjoymentRating.size() <= 40 && data.enjoymentRating in ['완전 재밌어요', '나쁘지 않았어요', '그냥 그래요', '좀 지루해요', '다시 하고 싶지 않아요'])) &&
+      (!('hasDiscomfort' in data) || data.hasDiscomfort is bool) &&
+      (!('discomfortArea' in data) || (data.discomfortArea is string && data.discomfortArea.size() <= 40)) &&
+      (!('discomfortAreas' in data) || (data.discomfortAreas is list && data.discomfortAreas.size() <= 8 && (data.discomfortAreas.size() == 0 || (data.discomfortAreas[0] is string && data.discomfortAreas[0].size() <= 20)))) &&
+      (!('discomfortSeverity' in data) || (data.discomfortSeverity is string && data.discomfortSeverity.size() <= 16 && data.discomfortSeverity in ['약함', '보통', '심함'])) &&
+      (!('reparticipationIntent' in data) || data.reparticipationIntent is bool) &&
+      (!('reparticipationPreference' in data) || (data.reparticipationPreference is string && data.reparticipationPreference.size() <= 40 && data.reparticipationPreference in ['또 하고 싶어요', '다른 운동을 해보고 싶어요'])) &&
+      (!('missedReason' in data) || (data.missedReason is string && data.missedReason.size() <= 40)) &&
+      data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: CustomWorkout
+    function isValidCustomWorkout(data, userId, workoutId) {
+      return data.keys().hasAll([
+        'id', 'uid', 'title', 'category', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'uid', 'title', 'category', 'defaultDurationMin', 'defaultIntensity', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is string && isValidId(data.id) && data.id == workoutId &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 50 &&
+      data.category == '나의 운동' &&
+      (!('defaultDurationMin' in data) || (data.defaultDurationMin is number && data.defaultDurationMin >= 5 && data.defaultDurationMin <= 600)) &&
+      (!('defaultIntensity' in data) || data.defaultIntensity in ['초급', '중급', '고급']) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SeniorSimulation
+    function isValidSeniorSimulation(data, userId, recordId) {
+      return data.keys().hasAll([
+        'id', 'uid', 'userId', 'measurementId', 'sourceMeasurementId',
+        'targetAge', 'scenarioVersion', 'consentAccepted',
+        'generationStatus', 'frontGenerationStatus', 'sideGenerationStatus',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'uid', 'userId', 'measurementId', 'sourceMeasurementId',
+        'targetAge', 'scenarioVersion', 'consentAccepted',
+        'generationStatus', 'frontGenerationStatus', 'sideGenerationStatus',
+        'frontImageRef', 'sideImageRef',
+        'frontErrorCode', 'frontErrorMessage',
+        'sideErrorCode', 'sideErrorMessage',
+        'model', 'modelName', 'demoModeUsed', 'fallbackUsed',
+        'frontSourceMode', 'sideSourceMode', 'fallbackReason',
+        'generatedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is string && isValidId(data.id) && data.id == recordId &&
+      data.uid is string && isValidId(data.uid) && data.uid == userId &&
+      data.userId is string && isValidId(data.userId) && data.userId == userId &&
+      data.measurementId is string && isValidId(data.measurementId) && data.measurementId == recordId &&
+      data.sourceMeasurementId is string && isValidId(data.sourceMeasurementId) && data.sourceMeasurementId == recordId &&
+      data.targetAge == 70 &&
+      data.scenarioVersion is string && data.scenarioVersion.size() >= 1 && data.scenarioVersion.size() <= 40 &&
+      data.consentAccepted is bool &&
+      data.generationStatus in ['idle', 'generating', 'completed', 'partial', 'failed', 'insufficient_data'] &&
+      data.frontGenerationStatus in ['idle', 'generating', 'completed', 'failed', 'insufficient_data'] &&
+      data.sideGenerationStatus in ['idle', 'generating', 'completed', 'failed', 'insufficient_data'] &&
+      (!('frontImageRef' in data) || (data.frontImageRef is string && data.frontImageRef.size() <= 120000)) &&
+      (!('sideImageRef' in data) || (data.sideImageRef is string && data.sideImageRef.size() <= 120000)) &&
+      (!('frontErrorCode' in data) || (data.frontErrorCode is string && data.frontErrorCode.size() <= 64)) &&
+      (!('frontErrorMessage' in data) || (data.frontErrorMessage is string && data.frontErrorMessage.size() <= 240)) &&
+      (!('sideErrorCode' in data) || (data.sideErrorCode is string && data.sideErrorCode.size() <= 64)) &&
+      (!('sideErrorMessage' in data) || (data.sideErrorMessage is string && data.sideErrorMessage.size() <= 240)) &&
+      (!('model' in data) || (data.model is string && data.model.size() <= 64)) &&
+      (!('modelName' in data) || (data.modelName is string && data.modelName.size() <= 64)) &&
+      (!('demoModeUsed' in data) || data.demoModeUsed is bool) &&
+      (!('fallbackUsed' in data) || data.fallbackUsed is bool) &&
+      (!('frontSourceMode' in data) || data.frontSourceMode in ['cached', 'openai', 'demo', 'fallback']) &&
+      (!('sideSourceMode' in data) || data.sideSourceMode in ['cached', 'openai', 'demo', 'fallback']) &&
+      (!('fallbackReason' in data) || (data.fallbackReason is string && data.fallbackReason.size() <= 240)) &&
+      (!('generatedAt' in data) || (data.generatedAt is string && data.generatedAt.size() <= 40)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Users Collection (PII strictly owner-only; no list queries)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Profile & Body Metrics Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nickname', 'age', 'gender', 'heightCm', 'weightKg', 'skeletalMuscleKg', 'bodyFatPct', 'updatedAt'
+          ]) ||
+          // Action 2: Goal & Weekly Frequency Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'goalType', 'goalLabel', 'weeklyFrequency', 'updatedAt'
+          ]) ||
+          // Action 3: Onboarding & Fitness Assessment Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'hasCompletedOnboarding', 'onboardingStep', 'fitnessResult', 'fitnessInput', 'surveyResponse', 'updatedAt'
+          ]) ||
+          // Action 4: Weekly Plan & Bookmarked Workouts Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'weeklyPlan', 'bookmarkedWorkouts', 'updatedAt'
+          ]) ||
+          // Action 5: Notification Preferences, Alert Deduplication & Read Status Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'notifications', 'notificationSettings', 'dispatchedAlertKeys', 'updatedAt'
+          ]) ||
+          // Action 6: Recommendation Snapshot Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'latestRecommendationSnapshot', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Subcollection: Posture Records (Master Gate on parent user doc)
+      match /postureRecords/{recordId} {
+        allow get: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          isValidPostureRecord(incoming(), userId, recordId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          isValidPostureRecord(incoming(), userId, recordId) &&
+          incoming().id == existing().id &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().timestamp == existing().timestamp &&
+          incoming().source == existing().source &&
+          incoming().dateLabel == existing().dateLabel &&
+          incoming().fullDateLabel == existing().fullDateLabel &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'anatomicalMarkers', 'aiEstimatedMarkers',
+            'markerSource', 'cvaDeg', 'fsaDeg', 'measurementMethod', 'validationStatus',
+            'markerValidationReport', 'aiConsentAccepted',
+            'frontLandmarks', 'sideLandmarks',
+            'frontImageRef', 'sideImageRef', 'imageDimensions',
+            'frontImageWidth', 'frontImageHeight', 'sideImageWidth', 'sideImageHeight',
+            'frontMetrics', 'sideMetrics', 'items', 'originalItems', 'kneeAlignment',
+            'overallScore', 'overallStatus', 'summaryTip',
+            'criteriaVersion', 'analysisVersion', 'schemaVersion',
+            'reanalyzedAt', 'updatedAt'
+          ]) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow delete: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+
+      // Subcollection: Workout Logs (Master Gate on parent user doc)
+      match /workoutLogs/{logId} {
+        allow get: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          isValidWorkoutLog(incoming(), userId, logId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+
+      // Subcollection: 2-Week Workout Missions (Master Gate on parent user doc)
+      match /workoutMissions/{missionId} {
+        allow get: if isValidId(userId) &&
+          isValidId(missionId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(missionId) &&
+          isOwner(userId) &&
+          isValidWorkoutMission(incoming(), userId, missionId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isValidId(userId) &&
+          isValidId(missionId) &&
+          isOwner(userId) &&
+          isValidWorkoutMission(incoming(), userId, missionId) &&
+          incoming().id == existing().id &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().startDateStr == existing().startDateStr &&
+          incoming().originalTargetCount == existing().originalTargetCount &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'endDateStr', 'status', 'weekdayConfigs', 'sessions', 'endSummary', 'updatedAt'
+          ]) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow delete: if isValidId(userId) &&
+          isValidId(missionId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+
+      // Subcollection: Workout Behavior Feedback Logs (Master Gate on parent user doc)
+      match /workoutBehaviorLogs/{logId} {
+        allow get: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          isValidWorkoutBehaviorLog(incoming(), userId, logId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+
+      // Subcollection: Custom Workouts (Master Gate on parent user doc)
+      match /customWorkouts/{workoutId} {
+        allow get: if isValidId(userId) &&
+          isValidId(workoutId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(workoutId) &&
+          isOwner(userId) &&
+          isValidCustomWorkout(incoming(), userId, workoutId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isValidId(userId) &&
+          isValidId(workoutId) &&
+          isOwner(userId) &&
+          isValidCustomWorkout(incoming(), userId, workoutId) &&
+          incoming().id == existing().id &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().category == existing().category &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'defaultDurationMin', 'defaultIntensity', 'updatedAt'
+          ]) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow delete: if isValidId(userId) &&
+          isValidId(workoutId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+
+      // Subcollection: Senior Posture Simulations (Master Gate on parent user doc)
+      match /seniorSimulations/{recordId} {
+        allow get: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          isValidSeniorSimulation(incoming(), userId, recordId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          isValidSeniorSimulation(incoming(), userId, recordId) &&
+          incoming().id == existing().id &&
+          incoming().uid == existing().uid &&
+          incoming().userId == existing().userId &&
+          incoming().measurementId == existing().measurementId &&
+          incoming().sourceMeasurementId == existing().sourceMeasurementId &&
+          incoming().targetAge == existing().targetAge &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'scenarioVersion', 'consentAccepted',
+            'generationStatus', 'frontGenerationStatus', 'sideGenerationStatus',
+            'frontImageRef', 'sideImageRef',
+            'frontErrorCode', 'frontErrorMessage',
+            'sideErrorCode', 'sideErrorMessage',
+            'model', 'modelName', 'demoModeUsed', 'fallbackUsed',
+            'frontSourceMode', 'sideSourceMode', 'fallbackReason',
+            'generatedAt', 'updatedAt'
+          ]) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow delete: if isValidId(userId) &&
+          isValidId(recordId) &&
+          isOwner(userId) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+    }
+  }
+}

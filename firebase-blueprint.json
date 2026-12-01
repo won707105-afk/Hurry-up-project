@@ -1,0 +1,610 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user profile, physical metrics, exercise goals, onboarding progress, fitness assessment, and weekly workout settings stored under the user's private document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "maxLength": 200
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Display nickname.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "level": {
+          "type": "number",
+          "description": "User activity level."
+        },
+        "age": {
+          "type": "number",
+          "description": "User age in years."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["여성", "남성"],
+          "description": "User gender for peer reference grouping."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "Height in centimeters."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Weight in kilograms."
+        },
+        "skeletalMuscleKg": {
+          "type": "number",
+          "description": "Skeletal muscle mass in kilograms."
+        },
+        "bodyFatPct": {
+          "type": "number",
+          "description": "Body fat percentage."
+        },
+        "goalType": {
+          "type": "string",
+          "enum": ["posture", "health", "athletic", "body", "stress"],
+          "description": "Selected primary exercise goal identifier."
+        },
+        "goalLabel": {
+          "type": "string",
+          "description": "Readable exercise goal label.",
+          "maxLength": 100
+        },
+        "weeklyFrequency": {
+          "type": "string",
+          "enum": ["주 1~2회", "주 3~4회", "주 5회+"],
+          "description": "Target weekly workout frequency."
+        },
+        "hasCompletedOnboarding": {
+          "type": "boolean",
+          "description": "Whether initial onboarding has finished."
+        },
+        "onboardingStep": {
+          "type": "string",
+          "description": "Current onboarding step identifier.",
+          "maxLength": 40
+        },
+        "fitnessResult": {
+          "type": "object",
+          "description": "Latest fitness assessment summary."
+        },
+        "fitnessInput": {
+          "type": "object",
+          "description": "National Fitness 100 measurement inputs."
+        },
+        "surveyResponse": {
+          "type": "object",
+          "description": "Indirect fitness survey answers."
+        },
+        "weeklyPlan": {
+          "type": "array",
+          "description": "7-day weekly workout plan entries."
+        },
+        "bookmarkedWorkouts": {
+          "type": "array",
+          "description": "List of bookmarked workout IDs (max 30)."
+        },
+        "notifications": {
+          "type": "array",
+          "description": "Recent in-app notifications (max 20)."
+        },
+        "notificationSettings": {
+          "type": "object",
+          "description": "Notification toggle and DND preferences."
+        },
+        "dispatchedAlertKeys": {
+          "type": "array",
+          "description": "Deduplication keys for in-app scheduled alerts (max 60)."
+        },
+        "latestRecommendationSnapshot": {
+          "type": "object",
+          "description": "Latest adaptive recommendation top-3 snapshot and algorithm version."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of user account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "nickname",
+        "level",
+        "age",
+        "gender",
+        "heightCm",
+        "weightKg",
+        "skeletalMuscleKg",
+        "bodyFatPct",
+        "goalType",
+        "goalLabel",
+        "weeklyFrequency",
+        "hasCompletedOnboarding",
+        "onboardingStep",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PostureRecord": {
+      "title": "PostureRecord",
+      "description": "Individual posture and fitness snapshot record stored under a user's subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Record identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Short date label (MM.DD).",
+          "maxLength": 20
+        },
+        "timeLabel": {
+          "type": "string",
+          "description": "Short time label (HH:MM).",
+          "maxLength": 20
+        },
+        "fullDateLabel": {
+          "type": "string",
+          "description": "Full formatted Korean date label.",
+          "maxLength": 40
+        },
+        "measuredAt": {
+          "type": "string",
+          "description": "ISO-8601 timestamp of measurement.",
+          "maxLength": 40
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Epoch timestamp in milliseconds."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "Computed overall posture score or null."
+        },
+        "overallStatus": {
+          "type": "string",
+          "enum": ["정상", "주의", "위험", "심각", "측정불가"],
+          "description": "Overall posture status."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["demo", "mediapipe"],
+          "description": "Measurement origin."
+        },
+        "criteriaVersion": {
+          "type": "string",
+          "description": "Evaluation criteria version string.",
+          "maxLength": 40
+        },
+        "analysisVersion": {
+          "type": "string",
+          "description": "Posture angle calculation algorithm version.",
+          "maxLength": 40
+        },
+        "schemaVersion": {
+          "type": "string",
+          "description": "PostureRecord schema version.",
+          "maxLength": 40
+        },
+        "photoRefs": {
+          "type": "object",
+          "description": "Compact front and side thumbnail references."
+        },
+        "frontImageRef": {
+          "type": "string",
+          "description": "Compact front capture image reference or thumbnail URL.",
+          "maxLength": 120000
+        },
+        "sideImageRef": {
+          "type": "string",
+          "description": "Compact side capture image reference or thumbnail URL.",
+          "maxLength": 120000
+        },
+        "imageDimensions": {
+          "type": "object",
+          "description": "Original pixel dimensions for front and side photos."
+        },
+        "frontImageWidth": {
+          "type": "number",
+          "description": "Original front image pixel width."
+        },
+        "frontImageHeight": {
+          "type": "number",
+          "description": "Original front image pixel height."
+        },
+        "sideImageWidth": {
+          "type": "number",
+          "description": "Original side image pixel width."
+        },
+        "sideImageHeight": {
+          "type": "number",
+          "description": "Original side image pixel height."
+        },
+        "frontLandmarks": {
+          "type": "array",
+          "description": "MediaPipe 33 front pose landmarks."
+        },
+        "sideLandmarks": {
+          "type": "array",
+          "description": "MediaPipe 33 side pose landmarks."
+        },
+        "anatomicalMarkers": {
+          "type": "object",
+          "description": "Optional side anatomical reference points (tragus, c7, acromion)."
+        },
+        "aiEstimatedMarkers": {
+          "type": "object",
+          "description": "Original Gemini Vision estimated side anatomical points kept separately from manual adjustments."
+        },
+        "markerSource": {
+          "type": "string",
+          "enum": ["none", "ai_estimated", "user_adjusted", "user_confirmed"],
+          "description": "Provenance of side anatomical markers used for CVA and FSA."
+        },
+        "cvaDeg": {
+          "type": "number",
+          "description": "Computed Craniovertebral Angle (CVA) in degrees or null."
+        },
+        "fsaDeg": {
+          "type": "number",
+          "description": "Computed Forward Shoulder Angle (FSA) in degrees or null."
+        },
+        "measurementMethod": {
+          "type": "string",
+          "description": "Method label for posture measurement and CVA/FSA marker source.",
+          "maxLength": 60
+        },
+        "validationStatus": {
+          "type": "string",
+          "enum": [
+            "verified_manual",
+            "ai_unverified",
+            "proxy_fallback",
+            "insufficient_markers",
+            "ai_rejected",
+            "not_applicable"
+          ],
+          "description": "Verification status of anatomical markers and CVA/FSA angles."
+        },
+        "markerValidationReport": {
+          "type": "object",
+          "description": "Geometric and anatomical validation summary for AI-estimated markers."
+        },
+        "aiConsentAccepted": {
+          "type": "boolean",
+          "description": "Whether the user explicitly consented to Gemini Vision analysis for the side photo."
+        },
+        "frontMetrics": {
+          "type": "object",
+          "description": "Structured 5 front posture metric evaluations."
+        },
+        "sideMetrics": {
+          "type": "object",
+          "description": "Structured 6 side posture metric evaluations."
+        },
+        "items": {
+          "type": "object",
+          "description": "Detailed posture analysis items."
+        },
+        "originalItems": {
+          "type": "object",
+          "description": "Backup of original posture items before legacy record reanalysis."
+        },
+        "kneeAlignment": {
+          "type": "object",
+          "description": "Optional front knee alignment data."
+        },
+        "fitnessSnapshot": {
+          "type": "object",
+          "description": "Optional fitness snapshot associated with this measurement date."
+        },
+        "summaryTip": {
+          "type": "string",
+          "description": "Short summary feedback text.",
+          "maxLength": 300
+        },
+        "reanalyzedAt": {
+          "type": "string",
+          "description": "ISO-8601 timestamp when a legacy record was reanalyzed.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when anatomical markers or reanalysis were last updated."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "dateLabel",
+        "fullDateLabel",
+        "timestamp",
+        "overallStatus",
+        "source",
+        "items",
+        "summaryTip",
+        "createdAt"
+      ]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "Completed workout log entry under a user's subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Log entry ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workoutId": {
+          "type": "string",
+          "description": "Referenced workout catalog ID.",
+          "maxLength": 64
+        },
+        "workoutTitle": {
+          "type": "string",
+          "description": "Workout title.",
+          "maxLength": 80
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Short completion date label.",
+          "maxLength": 20
+        },
+        "durationMin": {
+          "type": "number",
+          "description": "Duration in minutes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of log creation."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "workoutId",
+        "workoutTitle",
+        "dateLabel",
+        "durationMin",
+        "createdAt"
+      ]
+    },
+    "WorkoutMission": {
+      "title": "WorkoutMission",
+      "description": "Two-week customizable workout promise mission under a user's subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 80 },
+        "startDateStr": { "type": "string", "maxLength": 20 },
+        "endDateStr": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "completed", "canceled"] },
+        "originalTargetCount": { "type": "number" },
+        "weekdayConfigs": { "type": "array" },
+        "sessions": { "type": "array" },
+        "endSummary": { "type": "object", "description": "Computed 2-week program end report summary." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "uid",
+        "title",
+        "startDateStr",
+        "endDateStr",
+        "status",
+        "originalTargetCount",
+        "weekdayConfigs",
+        "sessions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutBehaviorLog": {
+      "title": "WorkoutBehaviorLog",
+      "description": "Post-workout check-in, extra workout, and miss-reason behavioral log used by the adaptive recommendation engine.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "missionId": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 64 },
+        "isExtraWorkout": { "type": "boolean" },
+        "dateStr": { "type": "string", "maxLength": 20 },
+        "plannedTimeSlot": { "type": "string", "maxLength": 10 },
+        "completedTimeSlot": { "type": "string", "maxLength": 10 },
+        "outcome": { "type": "string", "enum": ["completed", "missed", "rest"] },
+        "plannedWorkoutId": { "type": "string", "maxLength": 64 },
+        "actualWorkoutId": { "type": "string", "maxLength": 64 },
+        "actualWorkoutTitle": { "type": "string", "maxLength": 80 },
+        "actualDurationMin": { "type": "number" },
+        "rpe": { "type": "number" },
+        "relativeIntensity": {
+          "type": "string",
+          "enum": ["평소보다 쉬웠어요", "평소와 비슷했어요", "평소보다 힘들었어요", "처음 하는 운동이에요"],
+          "maxLength": 40
+        },
+        "satisfaction": { "type": "number" },
+        "enjoymentRating": {
+          "type": "string",
+          "enum": ["완전 재밌어요", "나쁘지 않았어요", "그냥 그래요", "좀 지루해요", "다시 하고 싶지 않아요"],
+          "maxLength": 40
+        },
+        "hasDiscomfort": { "type": "boolean" },
+        "discomfortArea": { "type": "string", "maxLength": 40 },
+        "discomfortAreas": { "type": "array", "description": "Multi-select self-reported discomfort body areas (max 8)." },
+        "discomfortSeverity": { "type": "string", "enum": ["약함", "보통", "심함"], "maxLength": 16 },
+        "reparticipationIntent": { "type": "boolean" },
+        "reparticipationPreference": {
+          "type": "string",
+          "enum": ["또 하고 싶어요", "다른 운동을 해보고 싶어요"],
+          "maxLength": 40
+        },
+        "missedReason": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "dateStr", "outcome", "createdAt"]
+    },
+    "CustomWorkout": {
+      "title": "CustomWorkout",
+      "description": "User-entered custom workout saved under 나의 운동 category. Unverified custom workouts do not generate synthetic posture claims or recommendation scores.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "category": { "type": "string", "enum": ["나의 운동"] },
+        "defaultDurationMin": { "type": "number" },
+        "defaultIntensity": { "type": "string", "enum": ["초급", "중급", "고급"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "category", "createdAt", "updatedAt"]
+    },
+    "SeniorSimulation": {
+      "title": "SeniorSimulation",
+      "description": "Virtual 70-year-old motivational posture visualization linked to a specific posture measurement record under a user's subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "measurementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceMeasurementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetAge": { "type": "number" },
+        "scenarioVersion": { "type": "string", "maxLength": 40 },
+        "consentAccepted": { "type": "boolean" },
+        "generationStatus": {
+          "type": "string",
+          "enum": ["idle", "generating", "completed", "partial", "failed", "insufficient_data"]
+        },
+        "frontGenerationStatus": {
+          "type": "string",
+          "enum": ["idle", "generating", "completed", "failed", "insufficient_data"]
+        },
+        "sideGenerationStatus": {
+          "type": "string",
+          "enum": ["idle", "generating", "completed", "failed", "insufficient_data"]
+        },
+        "frontImageRef": { "type": "string", "maxLength": 120000 },
+        "sideImageRef": { "type": "string", "maxLength": 120000 },
+        "frontErrorCode": { "type": "string", "maxLength": 64 },
+        "frontErrorMessage": { "type": "string", "maxLength": 240 },
+        "sideErrorCode": { "type": "string", "maxLength": 64 },
+        "sideErrorMessage": { "type": "string", "maxLength": 240 },
+        "model": { "type": "string", "maxLength": 64 },
+        "modelName": { "type": "string", "maxLength": 64 },
+        "demoModeUsed": { "type": "boolean" },
+        "fallbackUsed": { "type": "boolean" },
+        "frontSourceMode": { "type": "string", "enum": ["cached", "openai", "demo", "fallback"] },
+        "sideSourceMode": { "type": "string", "enum": ["cached", "openai", "demo", "fallback"] },
+        "fallbackReason": { "type": "string", "maxLength": 240 },
+        "generatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "uid",
+        "userId",
+        "measurementId",
+        "sourceMeasurementId",
+        "targetAge",
+        "scenarioVersion",
+        "consentAccepted",
+        "generationStatus",
+        "frontGenerationStatus",
+        "sideGenerationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Private user account, body metrics, goals, and onboarding/fitness state. Strictly readable and writable only by the authenticated owner."
+    },
+    "/users/{userId}/postureRecords/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/PostureRecord"
+      },
+      "description": "User's posture and fitness snapshot history records."
+    },
+    "/users/{userId}/workoutLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/WorkoutLog"
+      },
+      "description": "User's completed workout history logs."
+    },
+    "/users/{userId}/workoutMissions/{missionId}": {
+      "schema": {
+        "$ref": "#/entities/WorkoutMission"
+      },
+      "description": "User's 2-week workout promise missions."
+    },
+    "/users/{userId}/workoutBehaviorLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/WorkoutBehaviorLog"
+      },
+      "description": "User's behavioral feedback logs for adaptive recommendations."
+    },
+    "/users/{userId}/customWorkouts/{workoutId}": {
+      "schema": {
+        "$ref": "#/entities/CustomWorkout"
+      },
+      "description": "User's custom workouts managed under 나의 운동 category."
+    },
+    "/users/{userId}/seniorSimulations/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/SeniorSimulation"
+      },
+      "description": "User's stored age-70 virtual posture visualizations keyed by measurement recordId."
+    }
+  }
+}
