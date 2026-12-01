@@ -42,8 +42,8 @@ export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({ workoutI
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-      <div className="w-full max-w-[390px] max-h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl overflow-y-auto p-5 shadow-2xl border border-[#DCEDE1]">
+    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+      <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl overflow-y-auto p-5 shadow-2xl border border-[#DCEDE1]">
         <div className="flex items-center justify-between mb-4">
           <span className="text-xs font-bold text-[#1F7A4C]">
             {workout.category}

@@ -31,7 +31,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   leftSlot,
 }) => {
   return (
-    <header className="sticky top-0 z-30 h-[52px] px-4 flex items-center justify-between bg-[#F4FBF6]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 min-h-[52px] pt-[env(safe-area-inset-top,0px)] px-4 flex items-center justify-between bg-[#F4FBF6]/90 backdrop-blur-md">
       <div className="min-w-[44px] flex items-center justify-start">
         {leftSlot ? (
           leftSlot
@@ -186,7 +186,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onChangeTab }) 
   return (
     <nav
       aria-label="하단 메인 메뉴"
-      className="sticky bottom-0 z-40 w-full bg-white/95 backdrop-blur-md border-t border-[#E3EFE7] px-1.5 py-1.5"
+      className="sticky bottom-0 z-40 w-full bg-white/95 backdrop-blur-md border-t border-[#E3EFE7] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))]"
     >
       <div className="grid grid-cols-5 items-center">
         {NAV_ITEMS.map(({ id, label, Icon }) => {

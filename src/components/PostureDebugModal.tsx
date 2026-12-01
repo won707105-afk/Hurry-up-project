@@ -180,8 +180,8 @@ export const PostureDebugModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div className="w-full max-w-[390px] h-[90dvh] bg-[#0F1713] text-slate-100 rounded-t-3xl sm:rounded-3xl border border-emerald-800/70 shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex justify-center items-end sm:items-center sm:p-4">
+      <div className="w-full max-w-[460px] md:max-w-[468px] h-[85dvh] bg-[#0F1713] text-slate-100 rounded-t-3xl sm:rounded-3xl border border-emerald-800/70 shadow-2xl flex flex-col overflow-hidden">
         {/* Top Bar */}
         <div className="px-4 py-3 bg-[#15221B] border-b border-emerald-900/70 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">

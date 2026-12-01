@@ -86,7 +86,7 @@ export const OfflineIndicator: React.FC = () => {
   return (
     <div
       role="status"
-      className="fixed top-3 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 rounded-full bg-amber-600 px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-lg"
+      className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 rounded-full bg-amber-600 px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-lg max-w-[calc(100vw-2rem)]"
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
       <span>오프라인 상태 · 저장된 캐시 데이터로 표시 중</span>
@@ -150,8 +150,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
       )}
 
       {showGuideModal && (
-        <div className="fixed inset-0 z-[75] bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[390px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#DCEDE1]">
+        <div className="fixed inset-0 z-[75] bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#DCEDE1]">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-[15.5px] font-extrabold text-[#1E2B22]">
                 {isIOS ? 'iPhone · Safari 홈 화면 추가' : '브라우저에서 홈 화면 추가하기'}
