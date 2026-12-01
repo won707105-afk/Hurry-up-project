@@ -26,7 +26,7 @@ import { WelcomeScreen } from './pages/onboarding/WelcomeScreen';
 import { WorkoutRecommendScreen } from './pages/onboarding/WorkoutRecommendScreen';
 
 const AppShell: React.FC = () => {
-  const { state, authReady, setActiveTab } = useAppStore();
+  const { state, authReady, setActiveTab, setOnboardingStep } = useAppStore();
 
   useEffect(() => {
     try {
@@ -35,6 +35,28 @@ const AppShell: React.FC = () => {
       // Service worker registration may be skipped in restricted preview contexts
     }
   }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (!state.isAuthenticated) {
+        try {
+          window.history.replaceState(
+            { heoriAuth: 'logged_out' },
+            '',
+            window.location.pathname + window.location.search + window.location.hash
+          );
+        } catch {
+          // ignore
+        }
+        if (state.onboardingStep !== 'welcome' && state.onboardingStep !== 'login') {
+          setOnboardingStep('login');
+        }
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [setOnboardingStep, state.isAuthenticated, state.onboardingStep]);
 
   const renderContent = () => {
     if (!authReady) {
@@ -47,6 +69,10 @@ const AppShell: React.FC = () => {
           </div>
         </div>
       );
+    }
+
+    if (!state.isAuthenticated) {
+      return state.onboardingStep === 'welcome' ? <WelcomeScreen /> : <LoginScreen />;
     }
 
     if (!state.hasCompletedOnboarding) {
@@ -87,8 +113,8 @@ const AppShell: React.FC = () => {
     }
 
     return (
-      <div className="min-h-dvh flex flex-col justify-between bg-[#F3FBF5]">
-        <main className="flex-1">
+      <div className="min-h-dvh flex-1 flex flex-col justify-between bg-[#F3FBF5]">
+        <main className="flex-1 pb-4">
           {state.activeTab === 'home' && <HomePage />}
           {state.activeTab === 'analysis' && <AnalysisPage />}
           {state.activeTab === 'workout' && <WorkoutPage />}
@@ -101,9 +127,9 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#E8F6EC] flex justify-center">
+    <div className="min-h-dvh w-full bg-[#E8F6EC] flex justify-center overflow-x-clip">
       <OfflineIndicator />
-      <div className="w-full max-w-[390px] min-h-dvh bg-[#F4FBF6] shadow-[0_14px_45px_rgba(27,122,70,0.12)] relative overflow-x-hidden">
+      <div className="w-full max-w-[460px] md:max-w-[468px] min-h-dvh bg-[#F4FBF6] shadow-[0_14px_45px_rgba(27,122,70,0.12)] relative flex flex-col overflow-x-clip">
         {renderContent()}
       </div>
     </div>
