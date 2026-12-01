@@ -464,8 +464,8 @@ export const HomePage: React.FC = () => {
 
       {/* Fitness Detail Modal */}
       {showFitnessDetailModal && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[390px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#DCEDE1]">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#DCEDE1]">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-extrabold text-[#1E2B22]">체력 분석 상세</h3>
               <button
@@ -506,8 +506,8 @@ export const HomePage: React.FC = () => {
 
       {/* Notification Drawer */}
       {showNotifDrawer && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[390px] max-h-[75dvh] bg-white rounded-t-3xl sm:rounded-3xl p-5 overflow-y-auto shadow-2xl border border-[#DCEDE1]">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl p-5 overflow-y-auto shadow-2xl border border-[#DCEDE1]">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Bell className="w-5 h-5 text-[#1F7A4C]" />

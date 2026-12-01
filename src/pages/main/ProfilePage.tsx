@@ -1,30 +1,24 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  AlertCircle,
   Bell,
+  Calendar,
   CheckCircle2,
   ChevronRight,
   ClipboardList,
   HelpCircle,
-  ImagePlus,
-  Loader2,
   LogOut,
   MailCheck,
-  RefreshCw,
   RotateCcw,
   Ruler,
   Scale,
   Shield,
-  Sparkles,
   Target,
   Trash2,
   User,
-  Calendar,
   X,
 } from 'lucide-react';
 import { MobileHeader, SettingsActionButton } from '../../components/CommonUI';
 import { PWAInstallButton } from '../../components/PWAComponents';
-import { SeniorPhotoUploadPanel } from '../../components/SeniorPhotoUploadPanel';
 import {
   FRONT_CRITERIA_SPECS,
   FRONT_METRIC_ORDER,
@@ -34,11 +28,6 @@ import {
   SIDE_METRIC_ORDER,
 } from '../../config/postureCriteria';
 import { GOAL_OPTIONS } from '../../data/demoData';
-import {
-  checkDemoPostureFilesAvailability,
-  DEMO_POSTURE_ASSET_SPECS,
-  DemoPostureFileStatus,
-} from '../../data/samplePhotos';
 import { useAppStore } from '../../hooks/useAppStore';
 import { ExerciseGoalType, WeeklyFrequency } from '../../types';
 
@@ -48,8 +37,6 @@ type ModalSection =
   | 'measurements'
   | 'notifications'
   | 'security'
-  | 'senior_upload'
-  | 'demo_prep'
   | 'help'
   | null;
 
@@ -58,9 +45,6 @@ export const ProfilePage: React.FC = () => {
     state,
     firebaseUser,
     isGuestDemo,
-    latestPosture,
-    latestSeniorSimulation,
-    demoReadiness,
     resendVerificationEmail,
     setActiveTab,
     updateUserProfile,
@@ -74,28 +58,10 @@ export const ProfilePage: React.FC = () => {
 
   const { user, notificationSettings } = state;
   const [modal, setModal] = useState<ModalSection>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [verificationMsg, setVerificationMsg] = useState('');
   const [sendingVerification, setSendingVerification] = useState(false);
-  const [checkingStaticFiles, setCheckingStaticFiles] = useState(false);
-  const [staticFileStatuses, setStaticFileStatuses] = useState<DemoPostureFileStatus[]>(() =>
-    DEMO_POSTURE_ASSET_SPECS.map((spec) => ({ ...spec, exists: false }))
-  );
-
-  const refreshStaticFileStatuses = useCallback(async () => {
-    setCheckingStaticFiles(true);
-    try {
-      const results = await checkDemoPostureFilesAvailability();
-      setStaticFileStatuses(results);
-    } finally {
-      setCheckingStaticFiles(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (modal === 'demo_prep') {
-      void refreshStaticFileStatuses();
-    }
-  }, [modal, refreshStaticFileStatuses]);
 
   // Edit profile local form
   const [nickname, setNickname] = useState(user.nickname);
@@ -145,16 +111,25 @@ export const ProfilePage: React.FC = () => {
     label: string;
     Icon: React.FC<{ className?: string }>;
   }[] = [
-    { id: 'senior_upload', label: '노년기 자세 이미지 등록', Icon: ImagePlus },
-    { id: 'demo_prep', label: '발표·시연 준비 상태 확인', Icon: Sparkles },
     { id: 'measurements', label: '측정 정보 관리', Icon: ClipboardList },
     { id: 'notifications', label: '알림 설정', Icon: Bell },
     { id: 'security', label: '계정 및 보안', Icon: Shield },
     { id: 'help', label: '도움말', Icon: HelpCircle },
   ];
 
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setShowLogoutConfirm(false);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col bg-[#F3FBF5] pb-6">
+    <div className="min-h-full flex flex-col bg-[#F3FBF5] pb-5">
       <MobileHeader
         title="내정보"
         showBack
@@ -162,7 +137,8 @@ export const ProfilePage: React.FC = () => {
         rightSlot={<SettingsActionButton onClick={() => setModal('notifications')} />}
       />
 
-      <div className="px-5 space-y-3.5">
+      <div className="px-5 flex-1 flex flex-col">
+        <div className="space-y-3.5">
         {/* User Profile Card */}
         <button
           type="button"
@@ -256,13 +232,26 @@ export const ProfilePage: React.FC = () => {
               <ChevronRight className="w-4.5 h-4.5 text-[#889B8F]" />
             </button>
           ))}
+          </div>
+        </div>
+
+        {/* Bottom Logout Button */}
+        <div className="mt-auto pt-7">
+          <button
+            type="button"
+            onClick={() => setShowLogoutConfirm(true)}
+            className="relative w-full min-h-[48px] px-4 rounded-2xl bg-[#FCFDFB] border border-[#DCEEE1] text-[#2F4A39] hover:bg-[#EDF8F0] active:scale-[0.99] transition shadow-[0_6px_16px_-10px_rgba(31,122,76,0.18)] flex items-center justify-center"
+          >
+            <LogOut className="w-4.5 h-4.5 text-[#3A5243] absolute left-4" />
+            <span className="text-[14px] font-bold">로그아웃</span>
+          </button>
         </div>
       </div>
 
       {/* Modals */}
       {modal && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[390px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl p-5 overflow-y-auto shadow-2xl border border-[#DCEDE1]">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl p-5 overflow-y-auto shadow-2xl border border-[#DCEDE1]">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-extrabold text-[#1E2B22]">
                 {modal === 'profile'
@@ -275,10 +264,6 @@ export const ProfilePage: React.FC = () => {
                   ? '알림 설정'
                   : modal === 'security'
                   ? '계정 및 보안'
-                  : modal === 'senior_upload'
-                  ? '노년기 자세 이미지 등록'
-                  : modal === 'demo_prep'
-                  ? '발표·시연 준비 상태 확인'
                   : '도움말 · 자세 평가 기준'}
               </h3>
               <button
@@ -688,166 +673,6 @@ export const ProfilePage: React.FC = () => {
               </div>
             )}
 
-            {modal === 'senior_upload' && (
-              <div className="space-y-3 text-xs">
-                <SeniorPhotoUploadPanel
-                  record={latestPosture}
-                  simulation={latestSeniorSimulation}
-                  title="노년기 정면·측면 사진 등록"
-                  compact
-                />
-              </div>
-            )}
-
-            {modal === 'demo_prep' && (
-              <div className="space-y-3.5 text-xs">
-                {/* Readiness Status Banner */}
-                <div
-                  className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${
-                    demoReadiness.isReadyForDemo
-                      ? 'bg-[#EAF8EE] border-[#B6E2C4]'
-                      : 'bg-[#FFFBEB] border-[#F3DF9B]'
-                  }`}
-                >
-                  <div>
-                    <p className="text-[11px] font-bold text-[#4C6555]">현재 계정 데이터 상태</p>
-                    <p className="text-[14px] font-extrabold text-[#1E2B22] mt-0.5">
-                      {demoReadiness.isReadyForDemo
-                        ? '비교 데이터 준비 완료'
-                        : `확인 항목 (${demoReadiness.readyCount}/${demoReadiness.totalCount})`}
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
-                      demoReadiness.isReadyForDemo
-                        ? 'bg-[#1F7A4C] text-white'
-                        : 'bg-[#D97706] text-white'
-                    }`}
-                  >
-                    {demoReadiness.isReadyForDemo ? '준비 완료' : '미등록 포함'}
-                  </span>
-                </div>
-
-                {/* 6-Item Readiness Checklist */}
-                <div className="rounded-2xl border border-[#E2EFE6] bg-[#FAFDFB] divide-y divide-[#EDF5EF]">
-                  {[
-                    {
-                      label: '현재 정면·측면 사진',
-                      ok: demoReadiness.hasCurrentFrontPhoto && demoReadiness.hasCurrentSidePhoto,
-                    },
-                    {
-                      label: '노년기(70세) 정면 이미지',
-                      ok: demoReadiness.hasSeniorFrontImage,
-                    },
-                    {
-                      label: '노년기(70세) 측면 이미지',
-                      ok: demoReadiness.hasSeniorSideImage,
-                    },
-                    {
-                      label: '저장 상태 완료',
-                      ok: demoReadiness.isSavedInFirebase,
-                    },
-                    {
-                      label: '현재 자세 점수 데이터',
-                      ok: demoReadiness.hasPostureScoreData,
-                    },
-                    {
-                      label: '체력 점수 데이터',
-                      ok: demoReadiness.hasFitnessScoreData,
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="px-3.5 py-2.5 flex items-center justify-between gap-2"
-                    >
-                      <span className="font-semibold text-[#1E2B22]">{item.label}</span>
-                      <span
-                        className={`inline-flex items-center gap-1 font-bold ${
-                          item.ok ? 'text-[#1F7A4C]' : 'text-[#B45309]'
-                        }`}
-                      >
-                        {item.ok ? (
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                        ) : (
-                          <AlertCircle className="w-3.5 h-3.5" />
-                        )}
-                        <span>{item.ok ? '완료' : '미등록'}</span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Static Demo Image Files Check (public/demo/posture/*.webp) */}
-                <div className="rounded-2xl border border-[#DCEEE1] bg-white p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[13px] font-extrabold text-[#1E2B22]">
-                        정적 시연 이미지 파일 상태
-                      </p>
-                      <p className="text-[10.5px] text-[#5A7062] mt-0.5">
-                        GitHub Pages 배포 시 추가 API 비용 없이 사용됩니다.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={checkingStaticFiles}
-                      onClick={() => void refreshStaticFileStatuses()}
-                      className="min-h-[34px] px-2.5 rounded-full border border-[#CBE0D2] text-[11px] font-bold text-[#1F7A4C] hover:bg-[#F0FAF3] inline-flex items-center gap-1 shrink-0 disabled:opacity-60"
-                    >
-                      {checkingStaticFiles ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                      ) : (
-                        <RefreshCw className="w-3 h-3" />
-                      )}
-                      <span>확인</span>
-                    </button>
-                  </div>
-
-                  <div className="rounded-xl border border-[#E2EFE6] bg-[#FAFDFB] divide-y divide-[#EDF5EF]">
-                    {staticFileStatuses.map((fileStatus) => (
-                      <div
-                        key={fileStatus.key}
-                        className="px-3 py-2 flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-[11.5px] font-bold text-[#1E2B22]">
-                            {fileStatus.label}
-                          </p>
-                          <p className="text-[10px] text-[#647A6C] truncate">
-                            {fileStatus.repoPath}
-                          </p>
-                        </div>
-                        <span
-                          className={`text-[11px] font-bold shrink-0 ${
-                            fileStatus.exists ? 'text-[#1F7A4C]' : 'text-[#B45309]'
-                          }`}
-                        >
-                          {fileStatus.exists ? '등록됨' : '미등록'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {staticFileStatuses.some((f) => !f.exists) && (
-                    <p className="text-[10.5px] text-[#7C5318] bg-[#FFFBEB] border border-[#F3DF9B] rounded-xl px-2.5 py-2 leading-relaxed break-keep">
-                      미등록 파일은 저장소의 해당 경로(`public/demo/posture/*.webp`)에 직접 이미지 파일을 넣으면 자동 반영됩니다.
-                    </p>
-                  )}
-                </div>
-
-                {latestPosture && latestPosture.source !== 'demo' && (
-                  <button
-                    type="button"
-                    onClick={() => setModal('senior_upload')}
-                    className="w-full min-h-[46px] rounded-full heori-cta text-[13px] font-bold flex items-center justify-center gap-1.5"
-                  >
-                    <ImagePlus className="w-4 h-4" />
-                    <span>내 노년기 자세 이미지 등록하기</span>
-                  </button>
-                )}
-              </div>
-            )}
-
             {modal === 'help' && (
               <div className="space-y-3.5 text-[11.5px] text-[#45594D] leading-relaxed">
                 <div>
@@ -918,6 +743,49 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Logout Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-5"
+          onClick={() => {
+            if (!isLoggingOut) setShowLogoutConfirm(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-confirm-title"
+            className="w-full max-w-[330px] bg-white rounded-3xl p-5 shadow-2xl border border-[#DCEDE1]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p
+              id="logout-confirm-title"
+              className="text-[15.5px] font-extrabold text-[#1E2B22] text-center pt-1 pb-4"
+            >
+              로그아웃하시겠습니까?
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={isLoggingOut}
+                onClick={() => setShowLogoutConfirm(false)}
+                className="min-h-[44px] rounded-xl bg-[#F4FBF6] border border-[#D4E6DA] text-[13.5px] font-bold text-[#3A5243] hover:bg-[#E9F5ED] transition disabled:opacity-60"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={isLoggingOut}
+                onClick={() => void handleConfirmLogout()}
+                className="min-h-[44px] rounded-xl heori-cta text-[13.5px] font-bold transition disabled:opacity-60"
+              >
+                {isLoggingOut ? '로그아웃 중...' : '로그아웃'}
+              </button>
+            </div>
           </div>
         </div>
       )}
