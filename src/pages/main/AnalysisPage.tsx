@@ -201,7 +201,7 @@ export const AnalysisPage: React.FC = () => {
               아직 측정된 자세 기록이 없어요
             </h2>
             <p className="text-[13px] text-[#5A7062] leading-relaxed">
-              정면·측면 촬영을 통해 내 실측 점수를 얻으면 시범 참고 기준 대비 위치와 항목별 상태를 확인할 수 있어요.
+              정면·측면 촬영을 통해 내 실측 점수를 얻으면 참고 평균 대비 위치와 항목별 상태를 확인할 수 있어요.
             </p>
             <button
               type="button"
@@ -218,10 +218,10 @@ export const AnalysisPage: React.FC = () => {
             <div className="heori-card p-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[14px] font-extrabold text-[#1E2B22]">
-                  {subTab === 'posture' ? '내 자세는 어느 정도일까?' : '시범 기준 대비 체력 위치'}
+                  {subTab === 'posture' ? '내 자세는 어느 정도일까?' : '내 체력은 어느 정도일까?'}
                 </h2>
                 <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#ECF7EF] text-[#286842] shrink-0">
-                  {subTab === 'posture' ? '참고 분포' : '시범 정규분포 참고'}
+                  참고 분포
                 </span>
               </div>
 
@@ -247,9 +247,7 @@ export const AnalysisPage: React.FC = () => {
                           className="absolute top-0 -translate-x-1/2 z-20 pointer-events-none"
                         >
                           <span className="inline-block whitespace-nowrap px-2.5 py-1 rounded-xl bg-[#1B7A46] text-white text-[11.5px] font-extrabold tabular-nums shadow-xs">
-                            {subTab === 'posture'
-                              ? `내 점수 ${comparisonSummary.score}점`
-                              : `나 ${comparisonSummary.score}점`}
+                            내 점수 {comparisonSummary.score}점
                           </span>
                         </div>
                         <span
@@ -287,11 +285,7 @@ export const AnalysisPage: React.FC = () => {
                   {/* Reference Score Vertical Dashed Line at referenceAxisPercent% */}
                   <div
                     style={{ left: `${comparisonSummary.referenceAxisPercent}%` }}
-                    aria-label={
-                      subTab === 'posture'
-                        ? `참고 평균 ${comparisonSummary.referenceScore}점`
-                        : `참고 기준 ${comparisonSummary.referenceScore}점`
-                    }
+                    aria-label={`참고 평균 ${comparisonSummary.referenceScore}점`}
                     className="absolute bottom-0 h-[90%] -translate-x-1/2 border-l-[1.5px] border-dashed border-[#2D4737]/55 pointer-events-none z-10"
                   />
 
@@ -336,9 +330,7 @@ export const AnalysisPage: React.FC = () => {
                   >
                     <span className="w-[1.5px] h-1.5 bg-[#2D4737]/70" />
                     <span className="whitespace-nowrap px-2 py-0.5 rounded-full bg-[#EFF7F1] border border-[#D3E7D9] text-[10.5px] font-bold text-[#1E2B22] tabular-nums">
-                      {subTab === 'posture'
-                        ? `참고 평균 ${comparisonSummary.referenceScore}점`
-                        : `참고값 ${comparisonSummary.referenceScore}점`}
+                      참고 평균 {comparisonSummary.referenceScore}점
                     </span>
                   </div>
                 </div>
@@ -386,7 +378,7 @@ export const AnalysisPage: React.FC = () => {
                     국민체력100 항목별 참고 비교
                   </h3>
                   <span className="text-[10px] font-medium text-[#708577] shrink-0">
-                    20~30대 {user.gender} 참고값
+                    20~30대 {user.gender} 참고 평균
                   </span>
                 </div>
 
@@ -401,7 +393,7 @@ export const AnalysisPage: React.FC = () => {
                       </p>
                       <p className="text-[11px] text-[#607568] tabular-nums">
                         내 기록 {item.measuredValue}
-                        {item.unit} · 참고값 {item.referenceValue}
+                        {item.unit} · 참고 평균 {item.referenceValue}
                         {item.unit}
                       </p>
                     </div>
