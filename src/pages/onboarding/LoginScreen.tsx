@@ -349,7 +349,7 @@ export const LoginScreen: React.FC = () => {
 
       {modalMode && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-          <div className="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-xl border border-[#DCEDE1]">
+          <div className="w-full max-w-[440px] max-h-[85dvh] overflow-y-auto bg-white rounded-3xl p-5 shadow-xl border border-[#DCEDE1]">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-[#1E2B22]">
                 {modalMode === 'signup' ? '회원가입' : '비밀번호 재설정'}

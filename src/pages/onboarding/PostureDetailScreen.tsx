@@ -522,11 +522,11 @@ export const PostureDetailScreen: React.FC<PostureDetailScreenProps> = ({
       {/* Technical Formula / Threshold / Validation Info Modal behind (i) icon */}
       {showTechnicalInfoModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setShowTechnicalInfoModal(false)}
         >
           <div
-            className="w-full max-w-[360px] rounded-3xl bg-white border border-[#D5E9DC] p-5 space-y-3 shadow-xl"
+            className="w-full max-w-[440px] max-h-[85dvh] overflow-y-auto rounded-3xl bg-white border border-[#D5E9DC] p-5 space-y-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2">
