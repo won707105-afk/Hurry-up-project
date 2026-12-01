@@ -190,16 +190,16 @@ export function buildPostureComparisonSummary(
     hasNumericScore: true,
     score,
     referenceScore,
-    referenceLabel: '시범 참고값',
+    referenceLabel: '참고 평균',
     diffFromReference: diff,
     axisPercent,
     referenceAxisPercent,
     bubbleCenterPercent: clampBubbleCenterPercent(axisPercent),
     hasVerifiedCohortPercentile: false,
-    headlineText: formatScoreDiffText(diff, '시범 참고값'),
-    sublineText: `내 점수 ${score}점 · 상태 '${overallStatus ?? '확인'}' · 참고 기준 ${referenceScore}점`,
+    headlineText: formatScoreDiffText(diff, '평균'),
+    sublineText: `내 점수 ${score}점 · ${overallStatus ?? '확인'} · 참고 평균 ${referenceScore}점`,
     sourceNotice:
-      '참고 기준 66점을 중심으로 그린 시범 정규분포 참고 곡선(가정 표준편차 14)입니다. 실측 또래 표본 통계가 아니므로 임의의 "상위 %"는 표시하지 않습니다.',
+      '참고 평균 66점과 가정 표준편차 14점을 기반으로 시각화한 분포입니다. 실제 또래 집단의 측정 통계는 아닙니다.',
     zones,
   };
 }
