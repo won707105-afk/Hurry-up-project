@@ -213,8 +213,8 @@ export const WorkoutReviewModal: React.FC<WorkoutReviewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-      <div className="w-full max-w-[390px] max-h-[90dvh] bg-white rounded-t-3xl sm:rounded-3xl overflow-y-auto p-5 shadow-2xl border border-[#D4E6DA] space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+      <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl overflow-y-auto p-5 shadow-2xl border border-[#D4E6DA] space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E5F6EA] text-[#1F7A4C] text-[11px] font-bold mb-1">

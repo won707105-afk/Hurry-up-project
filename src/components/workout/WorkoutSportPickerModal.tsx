@@ -220,8 +220,8 @@ export const WorkoutSportPickerModal: React.FC<WorkoutSportPickerModalProps> = (
     filteredCustomWorkouts.length > 0 || visibleCatalogGroups.length > 0;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-      <div className="w-full max-w-[390px] max-h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-[#D4E6DA]">
+    <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+      <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-[#D4E6DA]">
         {/* Header + Search + Category Tabs */}
         <div className="px-4 pt-2.5 pb-3 border-b border-[#E6F2EA] space-y-2.5 shrink-0 bg-white">
           <div className="w-10 h-1 bg-[#D6E6DC] rounded-full mx-auto sm:hidden" />

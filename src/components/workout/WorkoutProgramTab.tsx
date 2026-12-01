@@ -838,8 +838,8 @@ export const WorkoutProgramTab: React.FC<WorkoutProgramTabProps> = ({
 
       {/* Reschedule Modal */}
       {rescheduleTarget && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[390px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#D4E6DA] space-y-3.5">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="w-full max-w-[460px] md:max-w-[468px] max-h-[85dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-[#D4E6DA] space-y-3.5">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#1E2B22]">약속 일정 변경</h3>
               <button
