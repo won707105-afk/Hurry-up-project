@@ -145,10 +145,10 @@ export function clampBubbleCenterPercent(
   return Math.max(minEdgePct, Math.min(maxEdgePct, axisPercent));
 }
 
-export function formatScoreDiffText(diff: number, referenceLabel = '시범 참고값'): string {
+export function formatScoreDiffText(diff: number, referenceLabel = '평균'): string {
   if (diff > 0) return `${referenceLabel} 대비 +${diff}점`;
   if (diff < 0) return `${referenceLabel} 대비 ${diff}점`;
-  return `${referenceLabel}과 동일`;
+  return `${referenceLabel} 대비 0점`;
 }
 
 export function buildPostureComparisonSummary(
@@ -169,7 +169,7 @@ export function buildPostureComparisonSummary(
       hasNumericScore: false,
       score: null,
       referenceScore,
-      referenceLabel: '시범 참고값',
+      referenceLabel: '참고 평균',
       diffFromReference: null,
       axisPercent: null,
       referenceAxisPercent,
@@ -178,7 +178,7 @@ export function buildPostureComparisonSummary(
       headlineText: '측정 필요',
       sublineText: '정면·측면 자세 촬영 후 점수를 비교할 수 있어요',
       sourceNotice:
-        '허리UP! 종합 자세 점수(0~100점)는 실측 표본 분포가 구축되지 않아 참고값(66점) 기준 시범 정규분포 모형만 표시하며, 임의의 "상위 %"는 표시하지 않습니다.',
+        '참고 평균 66점과 가정 표준편차 14점을 기반으로 시각화한 분포입니다. 실제 또래 집단의 측정 통계는 아닙니다.',
       zones,
     };
   }
@@ -206,7 +206,7 @@ export function buildPostureComparisonSummary(
 
 export function buildFitnessComparisonSummary(
   fitnessResult: FitnessAssessmentResult,
-  user: UserProfile
+  _user?: UserProfile
 ): ScoreComparisonSummary {
   const referenceScore = FITNESS_PILOT_REFERENCE_SCORE;
   const referenceAxisPercent = computeScoreAxisPercent(referenceScore);
@@ -224,7 +224,7 @@ export function buildFitnessComparisonSummary(
       hasNumericScore: false,
       score: null,
       referenceScore,
-      referenceLabel: '시범 참고값',
+      referenceLabel: '참고 평균',
       diffFromReference: null,
       axisPercent: null,
       referenceAxisPercent,
@@ -233,34 +233,31 @@ export function buildFitnessComparisonSummary(
       headlineText: isSurvey ? '설문 기반 평가 (정량 점수 없음)' : '체력 측정 필요',
       sublineText: isSurvey
         ? `주관적 컨디션 '${fitnessResult.overallStatus}' · 국민체력100 직접 입력 시 점수 비교가 가능합니다`
-        : '국민체력100 기록을 입력하면 참고 기준 대비 위치를 확인할 수 있어요',
-      sourceNotice:
-        '간접 설문 평가는 주관적 활동량·컨디션만 반영하며 정량 점수나 또래 백분위를 임의로 생성하지 않습니다.',
+        : '국민체력100 기록을 입력하면 참고 평균 대비 위치를 확인할 수 있어요',
+      sourceNotice: isSurvey
+        ? '간접 설문 평가는 주관적 활동량·컨디션만 반영하며 정량 점수나 또래 집단 통계를 임의로 생성하지 않습니다.'
+        : '국민체력100 입력값을 바탕으로 산출한 체력 점수를 참고 평균과 비교한 결과입니다. 실제 또래 집단의 측정 통계는 아닙니다.',
       zones,
     };
   }
 
   const diff = Math.round(score - referenceScore);
   const axisPercent = computeScoreAxisPercent(score);
-  const ageNote =
-    user.age >= 20 && user.age < 40
-      ? `${user.gender} · 20~30대 참고 기준`
-      : `${user.gender} · 현재 20~30대 시범 참고 기준 환산 적용`;
 
   return {
     hasNumericScore: true,
     score,
     referenceScore,
-    referenceLabel: '시범 참고값',
+    referenceLabel: '참고 평균',
     diffFromReference: diff,
     axisPercent,
     referenceAxisPercent,
     bubbleCenterPercent: clampBubbleCenterPercent(axisPercent),
     hasVerifiedCohortPercentile: false,
-    headlineText: formatScoreDiffText(diff, '시범 참고값'),
-    sublineText: `내 점수 ${score}점 (${ageNote} ${referenceScore}점 기준)`,
+    headlineText: formatScoreDiffText(diff, '평균'),
+    sublineText: `내 점수 ${score}점 · 참고 평균 ${referenceScore}점`,
     sourceNotice:
-      '국민체력100 입력값을 앱 내 20~30대 시범 참고값(환산 중심 70점)과 비교한 결과입니다. 공식 국민체력100 인증 등급 및 전 국민 백분위 표와는 별개이므로 임의의 "상위 %"를 표시하지 않습니다.',
+      '국민체력100 입력값을 바탕으로 산출한 체력 점수를 참고 평균과 비교한 결과입니다. 실제 또래 집단의 측정 통계는 아닙니다.',
     zones,
   };
 }
@@ -300,7 +297,7 @@ export function buildNational100ItemComparisons(
       measuredValue: val,
       referenceValue: spec.ref,
       diff,
-      diffText: diff === 0 ? '기준 동일' : `참고 기준 ${sign}${diff}${spec.unit}`,
+      diffText: diff === 0 ? '평균 동일' : `평균 대비 ${sign}${diff}${spec.unit}`,
       meetsReference: diff >= 0,
     });
   }
