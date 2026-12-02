@@ -68,9 +68,7 @@ export const LoginScreen: React.FC = () => {
     clearAuthError,
     signInWithEmail,
     signUpWithEmail,
-    signInWithGoogle,
     sendPasswordReset,
-    loginDemo,
     setOnboardingStep,
   } = useAppStore();
 
@@ -120,25 +118,6 @@ export const LoginScreen: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleGoogleLogin = async () => {
-    setErrorMsg('');
-    clearAuthError();
-    setIsSubmitting(true);
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setErrorMsg(mapFirebaseAuthError(err));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleUnsupportedSocial = (label: string) => {
-    setErrorMsg(
-      `${label} 간편 로그인은 별도 OAuth 연동이 필요합니다. 이메일 또는 Google 로그인을 이용해주세요.`
-    );
   };
 
   const handleSignupSubmit = async (e: React.FormEvent) => {
@@ -213,115 +192,68 @@ export const LoginScreen: React.FC = () => {
         나만의 자세 관리를 시작하기! 💚
       </p>
 
-      <form onSubmit={handleLogin} className="mt-6 space-y-3" noValidate>
-        <div className="relative">
-          <Mail className="w-4 h-4 text-[#7D9184] absolute left-4 top-1/2 -translate-y-1/2" />
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="이메일을 입력해주세요"
-            aria-label="이메일"
-            autoComplete="email"
-            disabled={isSubmitting}
-            className="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-[#D4E6DA] text-[14px] text-[#1E2B22] placeholder:text-[#98A89E] focus:outline-none focus:border-[#228B55] focus:ring-2 focus:ring-[#228B55]/15 disabled:opacity-60"
-          />
-        </div>
+      <div className="flex-1 flex flex-col items-center justify-center py-6">
+        <form onSubmit={handleLogin} className="w-full max-w-[380px] mx-auto space-y-3" noValidate>
+          <div className="relative">
+            <Mail className="w-4 h-4 text-[#7D9184] absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="이메일을 입력해주세요"
+              aria-label="이메일"
+              autoComplete="email"
+              disabled={isSubmitting}
+              className="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-[#D4E6DA] text-[14px] text-[#1E2B22] placeholder:text-[#98A89E] focus:outline-none focus:border-[#228B55] focus:ring-2 focus:ring-[#228B55]/15 disabled:opacity-60"
+            />
+          </div>
 
-        <div className="relative">
-          <Lock className="w-4 h-4 text-[#7D9184] absolute left-4 top-1/2 -translate-y-1/2" />
-          <input
-            type={showPw ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="비밀번호를 입력해주세요"
-            aria-label="비밀번호"
-            autoComplete="current-password"
-            disabled={isSubmitting}
-            className="w-full h-12 pl-11 pr-11 rounded-xl bg-white border border-[#D4E6DA] text-[14px] text-[#1E2B22] placeholder:text-[#98A89E] focus:outline-none focus:border-[#228B55] focus:ring-2 focus:ring-[#228B55]/15 disabled:opacity-60"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPw((v) => !v)}
-            aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 표시'}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#7D9184] hover:text-[#1E2B22]"
-          >
-            {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-[#7D9184] absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type={showPw ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="비밀번호를 입력해주세요"
+              aria-label="비밀번호"
+              autoComplete="current-password"
+              disabled={isSubmitting}
+              className="w-full h-12 pl-11 pr-11 rounded-xl bg-white border border-[#D4E6DA] text-[14px] text-[#1E2B22] placeholder:text-[#98A89E] focus:outline-none focus:border-[#228B55] focus:ring-2 focus:ring-[#228B55]/15 disabled:opacity-60"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw((v) => !v)}
+              aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 표시'}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#7D9184] hover:text-[#1E2B22]"
+            >
+              {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
 
-        {(errorMsg || authError) && (
-          <p className="text-xs font-medium text-[#D93838] px-1 leading-relaxed" role="alert">
-            {errorMsg || authError}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full h-12 mt-1 rounded-xl heori-cta text-[15px] font-bold flex items-center justify-center gap-2 disabled:opacity-70"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>로그인 중...</span>
-            </>
-          ) : (
-            <span>로그인</span>
+          {(errorMsg || authError) && (
+            <p className="text-xs font-medium text-[#D93838] px-1 leading-relaxed" role="alert">
+              {errorMsg || authError}
+            </p>
           )}
-        </button>
-      </form>
 
-      <div className="mt-2.5 flex justify-center">
-        <button
-          type="button"
-          onClick={() => loginDemo('demo@heoriup.kr', '채원')}
-          className="text-[11.5px] font-medium text-[#5E7366] hover:text-[#1F7A4C] underline underline-offset-2 py-1"
-        >
-          로그인 없이 데모로 먼저 체험하기
-        </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-12 mt-1 rounded-xl heori-cta text-[15px] font-bold flex items-center justify-center gap-2 disabled:opacity-70"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>로그인 중...</span>
+              </>
+            ) : (
+              <span>로그인</span>
+            )}
+          </button>
+        </form>
       </div>
 
-      {/* Social login */}
-      <div className="mt-6">
-        <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#E1EFE5]" />
-          <span className="text-xs font-medium text-[#7D9184]">또는 간편 로그인</span>
-          <div className="h-px flex-1 bg-[#E1EFE5]" />
-        </div>
-
-        <div className="mt-5 flex items-center justify-center gap-6">
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleUnsupportedSocial('카카오')}
-            aria-label="카카오 로그인 안내"
-            className="w-12 h-12 rounded-full bg-[#FEE500] text-[#191919] font-extrabold text-[11px] flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition disabled:opacity-60"
-          >
-            TALK
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleUnsupportedSocial('네이버')}
-            aria-label="네이버 로그인 안내"
-            className="w-12 h-12 rounded-full bg-[#03C75A] text-white font-black text-base flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition disabled:opacity-60"
-          >
-            N
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={handleGoogleLogin}
-            aria-label="Google 계정으로 로그인"
-            className="w-12 h-12 rounded-full bg-white border border-[#DCE5DF] text-[#4285F4] font-extrabold text-base flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition disabled:opacity-60"
-          >
-            G
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-auto pt-8 flex items-center justify-center gap-5 text-xs font-medium text-[#6C7F73]">
+      <div className="pt-4 flex items-center justify-center gap-5 text-xs font-medium text-[#6C7F73]">
         <button
           type="button"
           onClick={() => {
