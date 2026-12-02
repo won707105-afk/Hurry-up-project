@@ -49,7 +49,7 @@ export const Mascot: React.FC<MascotProps> = ({
     >
       {!imgError ? (
         <img
-          src={`${import.meta.env.BASE_URL}assets/aistudio/______________________________31fe29c2.png`}
+          src={`${import.meta.env.BASE_URL}assets/aistudio/______________31fe29c2.png`}
           alt="허리UP 마스코트 캐릭터"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
